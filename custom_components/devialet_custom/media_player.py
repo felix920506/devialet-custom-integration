@@ -1,7 +1,7 @@
 """Media player for Devialet Custom.
 
 In full mode it controls volume, mute and input source. In simple mode it
-only offers on/standby, faking standby by setting the volume to 0%.
+only offers on/off, faking standby by setting the volume to 0%.
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ class DevialetMediaPlayer(DevialetEntity, MediaPlayerEntity):
     def state(self) -> MediaPlayerState:
         if self.coordinator.data.get("powerstate") == "Running":
             return MediaPlayerState.ON
-        return MediaPlayerState.STANDBY
+        return MediaPlayerState.OFF
 
     @property
     def volume_level(self) -> float | None:
@@ -99,7 +99,7 @@ class DevialetSimpleMediaPlayer(DevialetEntity, MediaPlayerEntity):
     def state(self) -> MediaPlayerState:
         data = self.coordinator.data
         if data.get("powerstate") != "Running" or not data.get("volume"):
-            return MediaPlayerState.STANDBY
+            return MediaPlayerState.OFF
         return MediaPlayerState.ON
 
     @property
