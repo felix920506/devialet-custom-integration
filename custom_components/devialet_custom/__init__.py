@@ -5,11 +5,11 @@ from __future__ import annotations
 from homeassistant.const import CONF_HOST, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .api import DevialetCustomApi, DevialetError
-from .const import SIMPLE_MODE_KEYS
+from .const import DOMAIN, SIMPLE_MODE_KEYS
 from .coordinator import DevialetConfigEntry, DevialetCoordinator, volume_store
 
 PLATFORMS = [Platform.MEDIA_PLAYER, Platform.NUMBER, Platform.SELECT, Platform.SENSOR]
@@ -45,6 +45,18 @@ async def async_unload_entry(hass: HomeAssistant, entry: DevialetConfigEntry) ->
 async def async_remove_entry(hass: HomeAssistant, entry: DevialetConfigEntry) -> None:
     """Delete the saved volume when the speaker is removed."""
     await volume_store(hass, entry.entry_id).async_remove()
+
+
+async def async_remove_config_entry_device(
+    hass: HomeAssistant, entry: DevialetConfigEntry, device: dr.DeviceEntry
+) -> bool:
+    """Allow removing a device unless it is the speaker the entry talks to now.
+
+    If a different speaker answers at the entry's address, the old device is
+    left behind with no entities; this lets the user delete it from the UI.
+    """
+    current = (DOMAIN, entry.runtime_data.device_info["serial"])
+    return current not in device.identifiers
 
 
 def _platforms(entry: DevialetConfigEntry) -> list[Platform]:
